@@ -1,0 +1,56 @@
+controller:
+  name: "SoC DVFS Fuzzy Controller (Variant 3)"
+  primary_test_case:
+    temp_c: 82.0        # Температура кристала SoC (°C)
+    battery_pct: 28.0   # Залишок заряду батареї (%)
+
+variables:
+  Temp:
+    min: 40.0
+    max: 100.0
+    terms:
+      Cool:     {type: "trapezoidal", params: [35.0, 40.0, 50.0, 62.0]}
+      Optimal:  {type: "triangular",  params: [54.0, 66.0, 78.0]}
+      Warm:     {type: "triangular",  params: [70.0, 80.0, 90.0]}
+      Overheat: {type: "trapezoidal", params: [84.0, 90.0, 100.0, 105.0]}
+
+  Battery:
+    min: 0.0
+    max: 100.0
+    terms:
+      Critical: {type: "trapezoidal", params: [-5.0, 0.0, 12.0, 25.0]}
+      Low:      {type: "triangular",  params: [15.0, 32.0, 50.0]}
+      Medium:   {type: "triangular",  params: [40.0, 60.0, 80.0]}
+      High:     {type: "trapezoidal", params: [70.0, 85.0, 100.0, 105.0]}
+
+  FreqRatio:
+    min: 0.30
+    max: 1.00
+    terms:
+      MinPower:    {type: "trapezoidal", params: [0.25, 0.30, 0.36, 0.46]}
+      Eco:         {type: "triangular",  params: [0.40, 0.52, 0.64]}
+      Balanced:    {type: "triangular",  params: [0.58, 0.72, 0.86]}
+      Performance: {type: "trapezoidal", params: [0.80, 0.90, 1.00, 1.05]}
+
+# Повна база 16 правил (4 x 4):
+# Format: [Temp_term, Battery_term, Mamdani_out_term, [a_temp, b_batt, c_bias]]
+rules:
+  - ["Cool",     "Critical", "Eco",         [-0.002, 0.004, 0.54]]
+  - ["Cool",     "Low",      "Balanced",    [-0.002, 0.004, 0.68]]
+  - ["Cool",     "Medium",   "Performance", [-0.001, 0.003, 0.80]]
+  - ["Cool",     "High",     "Performance", [-0.001, 0.002, 0.86]]
+
+  - ["Optimal",  "Critical", "Eco",         [-0.003, 0.004, 0.64]]
+  - ["Optimal",  "Low",      "Balanced",    [-0.003, 0.004, 0.78]]
+  - ["Optimal",  "Medium",   "Balanced",    [-0.003, 0.003, 0.80]]
+  - ["Optimal",  "High",     "Performance", [-0.002, 0.002, 0.88]]
+
+  - ["Warm",     "Critical", "MinPower",    [-0.005, 0.003, 0.74]]
+  - ["Warm",     "Low",      "Eco",         [-0.005, 0.003, 0.83]]
+  - ["Warm",     "Medium",   "Balanced",    [-0.005, 0.003, 0.92]]
+  - ["Warm",     "High",     "Balanced",    [-0.004, 0.002, 0.90]]
+
+  - ["Overheat", "Critical", "MinPower",    [-0.004, 0.001, 0.68]]
+  - ["Overheat", "Low",      "MinPower",    [-0.004, 0.001, 0.69]]
+  - ["Overheat", "Medium",   "MinPower",    [-0.004, 0.002, 0.66]]
+  - ["Overheat", "High",     "Eco",         [-0.004, 0.002, 0.68]]

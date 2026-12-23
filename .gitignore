@@ -1,0 +1,16 @@
+# Word-документи (з урахуванням кирилиці й обох регістрів) та тимчасові файли
+Лаб3.DOCX
+*.docx
+*.DOCX
+~$*
+
+# Кеш Python і віртуальне середовище
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Локальні налаштування IDE та Windows
+.vscode/
+Thumbs.db
+desktop.ini
